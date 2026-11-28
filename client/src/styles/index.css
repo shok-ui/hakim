@@ -12,6 +12,16 @@
   --green: #16a34a;
   --radius: 12px;
   --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(15, 23, 42, 0.06);
+
+  /* Derived surfaces (theme-aware; see the dark override block at the end) */
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --danger-soft: #fee2e2;
+  --warn-soft: #fef3c7;
+  --info-soft: #dbeafe;
+  --info-ink: #1d4ed8;
+  --ok-soft: #dcfce7;
+  --star-empty: #cbd5e1;
+  --unread-bg: #f0fdfa;
 }
 
 * {
@@ -87,7 +97,7 @@ a:hover {
   align-items: center;
   gap: 1.5rem;
   padding: 0.7rem 1.25rem;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
@@ -203,7 +213,7 @@ a:hover {
 }
 
 .btn-ghost {
-  background: #fff;
+  background: var(--card);
   border-color: var(--line);
   color: var(--ink);
 }
@@ -213,12 +223,12 @@ a:hover {
 }
 
 .btn-danger {
-  background: #fff;
-  border-color: #fecaca;
+  background: var(--card);
+  border-color: var(--danger-soft);
   color: var(--danger);
 }
 .btn-danger:hover:not(:disabled) {
-  background: #fef2f2;
+  background: var(--danger-soft);
 }
 
 .btn-block {
@@ -254,7 +264,7 @@ a:hover {
   padding: 0.65rem 0.8rem;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--nav-bg);
   font-size: 0.95rem;
 }
 
@@ -269,7 +279,7 @@ a:hover {
 .chip {
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   font-weight: 500;
   color: var(--ink);
@@ -341,11 +351,11 @@ a:hover {
   color: var(--teal-dark);
   font-weight: 700;
 }
-.avatar[data-accent='1'] { background: #dbeafe; color: #1d4ed8; }
+.avatar[data-accent='1'] { background: var(--info-soft); color: #1d4ed8; }
 .avatar[data-accent='2'] { background: #fce7f3; color: #be185d; }
 .avatar[data-accent='3'] { background: #ede9fe; color: #6d28d9; }
-.avatar[data-accent='4'] { background: #fef3c7; color: #b45309; }
-.avatar[data-accent='5'] { background: #dcfce7; color: #15803d; }
+.avatar[data-accent='4'] { background: var(--warn-soft); color: #b45309; }
+.avatar[data-accent='5'] { background: var(--ok-soft); color: #15803d; }
 .avatar[data-accent='6'] { background: #ffe4e6; color: #be123c; }
 .avatar[data-accent='7'] { background: #cffafe; color: #0e7490; }
 .avatar[data-accent='8'] { background: #e0e7ff; color: #4338ca; }
@@ -401,19 +411,19 @@ a:hover {
   color: var(--teal-dark);
 }
 .badge-pending {
-  background: #fef3c7;
+  background: var(--warn-soft);
   color: var(--amber);
 }
 .badge-confirmed {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--info-soft);
+  color: var(--info-ink);
 }
 .badge-completed {
-  background: #dcfce7;
+  background: var(--ok-soft);
   color: var(--green);
 }
 .badge-cancelled {
-  background: #fee2e2;
+  background: var(--danger-soft);
   color: var(--danger);
 }
 .badge-type {
@@ -430,7 +440,7 @@ a:hover {
   gap: 1px;
 }
 .star {
-  color: #cbd5e1;
+  color: var(--star-empty);
   font-size: 0.85rem;
 }
 .star.filled {
@@ -455,7 +465,7 @@ a:hover {
   padding: 0.55rem 0.7rem;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   font-size: 0.9rem;
 }
 
@@ -529,7 +539,7 @@ a:hover {
   padding: 0.45rem 0.5rem;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
 }
 .day-tab.active {
@@ -561,7 +571,7 @@ a:hover {
   padding: 0.45rem 0.3rem;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
   font-weight: 600;
   font-size: 0.85rem;
@@ -589,7 +599,7 @@ a:hover {
   padding: 0.45rem 1rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
@@ -684,7 +694,7 @@ a:hover {
 }
 .notification.unread {
   border-left: 4px solid var(--teal);
-  background: #f0fdfa;
+  background: var(--unread-bg);
 }
 
 .notification-main {
@@ -756,7 +766,7 @@ a:hover {
   padding: 0.55rem;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
   font-weight: 600;
 }
@@ -791,7 +801,7 @@ a:hover {
 }
 
 .flash {
-  background: #f0fdfa;
+  background: var(--unread-bg);
   border: 1px solid #99f6e4;
   color: var(--teal-dark);
   border-radius: 9px;
@@ -800,7 +810,7 @@ a:hover {
 }
 
 .form-error {
-  background: #fef2f2;
+  background: var(--danger-soft);
   border: 1px solid #fecaca;
   color: var(--danger);
   border-radius: 9px;
@@ -813,7 +823,7 @@ a:hover {
 .footer {
   border-top: 1px solid var(--line);
   margin-top: 2rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .footer-inner {
@@ -972,4 +982,163 @@ html[dir='rtl'] .notification.unread {
 
 html[dir='rtl'] .step-num {
   margin-inline-start: 0;
+}
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+
+/* ---------- Next visit banner ---------- */
+.next-visit {
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--teal);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1.1rem;
+}
+
+.next-visit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.next-visit-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--teal-dark);
+}
+
+/* ---------- Booking reason ---------- */
+.reason-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.reason-field textarea {
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+  padding: 0.6rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  resize: vertical;
+}
+
+/* ---------- Profile page ---------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.profile-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.profile-card h2 {
+  margin: 0 0 0.6rem;
+}
+
+.profile-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.profile-card input {
+  padding: 0.6rem 0.7rem;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.profile-card input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-card .btn {
+  margin-top: 0.9rem;
+  align-self: flex-start;
+}
+
+.profile-hint {
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+/* ---------- Dark theme ---------- */
+html[data-theme='dark'] {
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --bg: #0b1220;
+  --card: #111a2c;
+  --line: #24334d;
+  --nav-bg: rgba(17, 26, 44, 0.92);
+  --teal-soft: #123f3b;
+  --teal-dark: #2dd4bf;
+  --danger-soft: #3d1a1a;
+  --warn-soft: #3f3112;
+  --info-soft: #1b2c4d;
+  --info-ink: #93c5fd;
+  --ok-soft: #15301f;
+  --star-empty: #475569;
+  --unread-bg: #102a33;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .hero {
+  background: linear-gradient(135deg, #0b3d38, #0d9488 60%, #0f766e);
+}
+
+html[data-theme='dark'] .hero-search select,
+html[data-theme='dark'] .hero-search input {
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.25);
 }

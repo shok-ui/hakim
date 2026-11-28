@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { DoctorCard } from '../components/DoctorCard.jsx';
+import { formatAppointmentWhen } from '../utils/format.js';
 
 // Inline feature icons keep the landing page dependency-free.
 const FEATURE_ICONS = [
@@ -29,10 +31,12 @@ const FEATURE_ICONS = [
 ];
 
 export function Home() {
-  const { t } = useI18n();
+  const { t, dateLocale } = useI18n();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [specialties, setSpecialties] = useState([]);
   const [topDoctors, setTopDoctors] = useState([]);
+  const [nextVisit, setNextVisit] = useState(null);
   const [form, setForm] = useState({ specialty: '', city: '' });
 
   useEffect(() => {
@@ -49,6 +53,24 @@ export function Home() {
       }
     })();
   }, []);
+
+  // Logged-in patients get a persistent "your next visit" banner. Failures
+  // are silent: the landing page works fine without it.
+  useEffect(() => {
+    if (user?.role !== 'patient') return undefined;
+    let active = true;
+    (async () => {
+      try {
+        const { items } = await api('/appointments/mine', { query: { when: 'upcoming' } });
+        if (active) setNextVisit(items[0] ?? null);
+      } catch {
+        if (active) setNextVisit(null);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const search = (e) => {
     e.preventDefault();
@@ -95,6 +117,26 @@ export function Home() {
           </form>
         </div>
       </section>
+
+      {user?.role === 'patient' && nextVisit && (
+        <section className="container">
+          <div className="next-visit">
+            <div className="next-visit-info">
+              <span className="next-visit-label">{t('nextVisitLabel')}</span>
+              <strong>
+                {nextVisit.doctor?.name}
+                {nextVisit.doctor?.specialty ? ` - ${nextVisit.doctor.specialty}` : ''}
+              </strong>
+              <span className="muted">
+                {formatAppointmentWhen(nextVisit, dateLocale)}
+              </span>
+            </div>
+            <Link className="btn btn-primary" to="/appointments">
+              {t('nextVisitManage')}
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="container section">
         <h2>{t('browseBySpecialty')}</h2>

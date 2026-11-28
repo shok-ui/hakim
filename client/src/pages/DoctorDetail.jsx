@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { RatingStars } from '../components/RatingStars.jsx';
 import { SlotPicker } from '../components/SlotPicker.jsx';
 import { formatDate, initials } from '../utils/format.js';
@@ -23,6 +24,7 @@ export function DoctorDetail() {
   const [reviews, setReviews] = useState({ items: [], total: 0, page: 1, pages: 1 });
   const [error, setError] = useState('');
   const [bookError, setBookError] = useState('');
+  const [reason, setReason] = useState('');
   const [review, setReview] = useState({ rating: 5, comment: '' });
   const [reviewMsg, setReviewMsg] = useState('');
 
@@ -31,9 +33,9 @@ export function DoctorDetail() {
       const data = await api(`/doctors/${id}`);
       setDoctor(data.doctor);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
-  }, [id]);
+  }, [id, t]);
 
   const loadReviews = useCallback(async () => {
     try {
@@ -60,7 +62,7 @@ export function DoctorDetail() {
     // POST /api/appointments: { doctorId, date 'YYYY-MM-DD', startMinute, reason? }
     await api('/appointments', {
       method: 'POST',
-      body: { doctorId: id, date, startMinute }
+      body: { doctorId: id, date, startMinute, reason: reason.trim() || undefined }
     });
     navigate('/appointments', { state: { booked: true } });
   };
@@ -78,8 +80,8 @@ export function DoctorDetail() {
       await loadReviews();
     } catch (err) {
       // The server rejects reviews without a completed appointment; surface
-      // its message directly so the reason is clear.
-      setReviewMsg(err.message);
+      // a localized message so the reason is clear.
+      setReviewMsg(errorText(err, t));
     }
   };
 
@@ -189,6 +191,16 @@ export function DoctorDetail() {
         <aside>
           <h2>{t('bookVisit')}</h2>
           <p className="muted">{t('bookHint')}</p>
+          <label className="reason-field">
+            <span>{t('reasonOptional')}</span>
+            <textarea
+              maxLength={500}
+              rows={3}
+              value={reason}
+              placeholder={t('reasonPlaceholder')}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
           <SlotPicker doctorId={id} onBook={book} />
           {bookError && <p className="form-error">{bookError}</p>}
         </aside>

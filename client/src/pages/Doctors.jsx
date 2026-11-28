@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { DoctorCard } from '../components/DoctorCard.jsx';
 
 // Doctor directory with filters, sorting and pagination. Initial filter values
@@ -48,7 +49,7 @@ export function Doctors() {
         });
         setData(result);
       } catch (err) {
-        setError(err.message);
+        setError(errorText(err, t));
       } finally {
         setLoading(false);
       }

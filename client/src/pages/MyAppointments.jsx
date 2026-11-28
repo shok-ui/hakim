@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { formatAppointmentWhen } from '../utils/format.js';
 import { SlotPicker } from '../components/SlotPicker.jsx';
 
@@ -39,11 +40,11 @@ export function MyAppointments() {
       // Live API: /appointments/mine?when=upcoming|past|all
       setData(await api('/appointments/mine', { query: { when: scope } }));
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
-  }, [scope]);
+  }, [scope, t]);
 
   useEffect(() => {
     load();
@@ -56,7 +57,7 @@ export function MyAppointments() {
       setFlash(t('flashCancelled'));
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 
@@ -64,6 +65,36 @@ export function MyAppointments() {
     setError('');
     setFlash('');
     setReschedulingId((current) => (current === id ? null : id));
+  };
+
+  // Client-side CSV export of the currently visible list. Values are quoted
+  // with doubled inner quotes; the BOM keeps Excel happy with any non-ASCII
+  // data such as doctor names or free-text reasons.
+  const exportCsv = () => {
+    const header = ['Doctor', 'Specialty', 'Date', 'Start (UTC)', 'Status', 'Reason', 'Clinic'];
+    const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+    const rows = data.items.map((apt) =>
+      [
+        apt.doctor?.name ?? '',
+        apt.doctor?.specialty ?? '',
+        apt.date ?? '',
+        `${apt.startMinute}`,
+        apt.status,
+        apt.reason ?? '',
+        apt.doctor?.clinicAddress ?? ''
+      ]
+        .map(quote)
+        .join(',')
+    );
+
+    const csv = `\uFEFF${header.map(quote).join(',')}\n${rows.join('\n')}\n`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hakim-appointments.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const reschedule = async (id, date, startMinute) => {
@@ -77,13 +108,20 @@ export function MyAppointments() {
       setFlash(t('flashRescheduled'));
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 
   return (
     <div className="container section">
-      <h1>{t('myAppointmentsTitle')}</h1>
+      <div className="section-head">
+        <h1>{t('myAppointmentsTitle')}</h1>
+        {data.items.length > 0 && (
+          <button type="button" className="btn btn-ghost" onClick={exportCsv}>
+            {t('exportCsv')}
+          </button>
+        )}
+      </div>
       {flash && <p className="flash">{flash}</p>}
 
       <div className="tabs">

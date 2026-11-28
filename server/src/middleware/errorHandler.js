@@ -14,6 +14,7 @@ export function errorHandler(error, _req, res, _next) {
   if (error instanceof ApiError) {
     const body = { message: error.message };
     if (error.details !== undefined) body.details = error.details;
+    if (error.code !== undefined) body.code = error.code;
     return res.status(error.status).json(body);
   }
 
@@ -22,23 +23,29 @@ export function errorHandler(error, _req, res, _next) {
       path: issue.path,
       message: issue.message
     }));
-    return res.status(422).json({ message: 'Validation failed', details });
+    return res.status(422).json({ message: 'Validation failed', details, code: 'VALIDATION_FAILED' });
   }
 
   if (error?.code === 11000) {
-    return res.status(409).json({ message: 'The requested resource conflicts with an existing record' });
+    return res.status(409).json({
+      message: 'The requested resource conflicts with an existing record',
+      code: 'DUPLICATE_RESOURCE'
+    });
   }
 
   if (error?.name === 'CastError') {
-    return res.status(400).json({ message: 'Malformed identifier' });
+    return res.status(400).json({ message: 'Malformed identifier', code: 'MALFORMED_ID' });
   }
 
   if (error?.type === 'entity.parse.failed') {
-    return res.status(400).json({ message: 'Request body must be valid JSON' });
+    return res.status(400).json({ message: 'Request body must be valid JSON', code: 'BAD_JSON' });
   }
 
   if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'The database is not reachable. Please try again later.' });
+    return res.status(503).json({
+      message: 'The database is not reachable. Please try again later.',
+      code: 'DB_UNREACHABLE'
+    });
   }
 
   logger.error({ err: error }, 'unhandled error');

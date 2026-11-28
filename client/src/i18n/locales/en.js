@@ -215,5 +215,70 @@ export const en = {
 
   // Language switcher
   langEn: 'English',
-  langFa: 'فارسی'
+  langFa: 'فارسی',
+
+  // Profile page
+  navProfile: 'Profile',
+  profileTitle: 'Profile',
+  profileSubtitle: 'Manage your account details and security.',
+  profileDetailsTitle: 'Account details',
+  profilePhone: 'Phone',
+  profileEmailLocked: 'Email cannot be changed in this demo.',
+  profileRole: 'Role',
+  profileSave: 'Save changes',
+  profileSaving: 'Saving...',
+  profileSaved: 'Profile updated.',
+  profilePasswordTitle: 'Change password',
+  profileCurrentPassword: 'Current password',
+  profileNewPassword: 'New password',
+  profileNewPasswordHint: 'At least 8 characters, a letter and a digit',
+  profileConfirmPassword: 'Confirm new password',
+  profileChangePassword: 'Change password',
+  profileChanging: 'Changing...',
+  profilePasswordChanged: 'Password changed successfully.',
+  profilePasswordMismatch: 'The two new passwords do not match.',
+
+  // Theme
+  themeDark: 'Switch to dark mode',
+  themeLight: 'Switch to light mode',
+
+  // Next visit banner
+  nextVisitLabel: 'Your next visit',
+  nextVisitManage: 'Manage',
+
+  // Booking reason
+  reasonOptional: 'Reason for the visit (optional)',
+  reasonPlaceholder: 'e.g. follow-up consultation, test results review...',
+
+  // CSV export
+  exportCsv: 'Export CSV',
+
+  // Localized API errors (matched by stable server error code)
+  errorValidationFailed: 'Please check the highlighted fields and try again.',
+  errorEmailTaken: 'An account with this email already exists.',
+  errorInvalidCredentials: 'Invalid email or password.',
+  errorAccountGone: 'This account no longer exists.',
+  errorWrongPassword: 'Current password is incorrect.',
+  errorPasswordUnchanged: 'New password must be different from the current one.',
+  errorDateInPast: 'Appointment date must be today or later.',
+  errorDoctorNotFound: 'Doctor not found.',
+  errorOutsideWorkingHours: 'The selected time is outside the doctor working hours.',
+  errorSlotTaken: 'This slot was just taken. Please pick another time.',
+  errorSlotAlreadyBooked: 'This slot is already booked. Please pick another time.',
+  errorAppointmentNotFound: 'Appointment not found.',
+  errorCancelForbidden: 'You can only cancel your own appointments.',
+  errorCancelNotAllowed: 'Only active appointments can be cancelled.',
+  errorRescheduleForbidden: 'You can only reschedule your own appointments.',
+  errorRescheduleNotAllowed: 'Only active appointments can be rescheduled.',
+  errorNotYourQueue: 'You can only manage appointments from your own queue.',
+  errorForbidden: 'You do not have permission to perform this action.',
+  errorNoDoctorProfile: 'No doctor profile is linked to this account.',
+  errorSameSlot: 'The appointment already starts at this time. Pick a different slot.',
+  errorBadDateFormat: 'date must be an ISO calendar date (YYYY-MM-DD).',
+  errorReviewNotAllowed: 'You can review a doctor after a completed appointment.',
+  errorNotificationNotFound: 'Notification not found.',
+  errorDuplicateResource: 'The requested resource conflicts with an existing record.',
+  errorMalformedId: 'Malformed identifier.',
+  errorBadJson: 'Request body must be valid JSON.',
+  errorDbUnreachable: 'The database is not reachable. Please try again later.'
 };

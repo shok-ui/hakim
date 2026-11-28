@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { formatDateTime, minutesToLabel } from '../utils/format.js';
 
 // Notification type -> translation key for the badge. The free-text title and
@@ -25,7 +26,7 @@ export function Notifications() {
     try {
       setData(await api('/notifications', { query: { limit: 50 } }));
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
@@ -40,7 +41,7 @@ export function Notifications() {
       await api('/notifications/all/read', { method: 'PATCH' });
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 

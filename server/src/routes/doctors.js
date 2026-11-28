@@ -3,12 +3,13 @@ import { z } from 'zod';
 import mongoose from 'mongoose';
 import Doctor, { SPECIALTIES } from '../models/doctor.js';
 import Appointment from '../models/appointment.js';
-import { cached } from '../services/cache.js';
+import { cached, bustPrefix } from '../services/cache.js';
 import { slotsForDate } from '../services/slots.js';
 import { isValidDateStr } from '../utils/dates.js';
 import { matchSpecialties } from '../utils/symptoms.js';
 import { asyncHandler, ApiError } from '../utils/errors.js';
 import { validate } from '../middleware/validate.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -110,6 +111,102 @@ router.get(
   })
 );
 
+// GET /api/doctors/me - the signed-in doctor's own profile (editor form).
+// Must stay registered before GET /:id so "me" is never parsed as an id.
+router.get(
+  '/me',
+  requireAuth,
+  requireRole('doctor'),
+  asyncHandler(async (req, res) => {
+    const profile = await Doctor.findOne({ user: req.user.id });
+    if (!profile) {
+      throw new ApiError(
+        404,
+        'No doctor profile is linked to this account',
+        undefined,
+        'NO_DOCTOR_PROFILE'
+      );
+    }
+    res.json({ doctor: profile.toJSON() });
+  })
+);
+
+// PUT /api/doctors/me - self-service profile + schedule editor for the
+// signed-in doctor. Only the mutable public fields are accepted; name,
+// specialty and verification stay under admin control. Directory caches are
+// busted so the update is visible on the public site immediately.
+const scheduleInputSchema = z
+  .object({
+    workDays: z
+      .array(z.number().int().min(0).max(6))
+      .min(1)
+      .max(7),
+    startMinute: z.number().int().min(0).max(1439),
+    endMinute: z.number().int().min(1).max(1440),
+    slotMinutes: z.number().int().min(10).max(120)
+  })
+  .refine((s) => s.endMinute > s.startMinute, {
+    message: 'endMinute must be after startMinute',
+    path: ['endMinute']
+  });
+
+const updateDoctorSchema = z
+  .object({
+    bio: z.string().trim().max(1200).optional(),
+    city: z.string().trim().min(1).max(100).optional(),
+    fee: z.number().min(0).max(100_000).optional(),
+    experienceYears: z.number().int().min(0).max(70).optional(),
+    clinicAddress: z.string().trim().max(240).optional(),
+    education: z
+      .array(z.string().trim().min(1).max(160))
+      .max(12)
+      .optional(),
+    schedule: scheduleInputSchema.optional()
+  })
+  .strict();
+
+const DOCTOR_MUTABLE_FIELDS = [
+  'bio',
+  'city',
+  'fee',
+  'experienceYears',
+  'clinicAddress',
+  'education',
+  'schedule'
+];
+
+router.put(
+  '/me',
+  requireAuth,
+  requireRole('doctor'),
+  validate({ body: updateDoctorSchema }),
+  asyncHandler(async (req, res) => {
+    const profile = await Doctor.findOne({ user: req.user.id });
+    if (!profile) {
+      throw new ApiError(
+        404,
+        'No doctor profile is linked to this account',
+        undefined,
+        'NO_DOCTOR_PROFILE'
+      );
+    }
+
+    const body = req.body;
+    for (const field of DOCTOR_MUTABLE_FIELDS) {
+      if (body[field] !== undefined) profile[field] = body[field];
+    }
+    await profile.save();
+
+    await Promise.all([
+      bustPrefix('doctors:list:'),
+      bustPrefix('doctors:detail:'),
+      bustPrefix('doctors:meta')
+    ]);
+
+    res.json({ doctor: profile.toJSON() });
+  })
+);
+
 // GET /api/doctors/:id/slots - bookable slots of one doctor for one date.
 router.get(
   '/:id/slots',
@@ -119,12 +216,12 @@ router.get(
     const { date } = req.validatedQuery;
 
     if (!isValidDateStr(date)) {
-      throw new ApiError(422, 'date must be an ISO calendar date (YYYY-MM-DD)');
+      throw new ApiError(422, 'date must be an ISO calendar date (YYYY-MM-DD)', undefined, 'BAD_DATE_FORMAT');
     }
 
     const doctor = await Doctor.findById(id).lean();
     if (!doctor || !doctor.isActive) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     const booked = await Appointment.find({ doctor: id, date, status: 'booked' })
@@ -150,7 +247,7 @@ router.get(
     const { id } = req.params;
 
     if (!mongoose.isValidObjectId(id)) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     const doctor = await cached(`doctors:detail:${id}`, 60, async () =>
@@ -160,7 +257,7 @@ router.get(
     );
 
     if (!doctor || !doctor.isActive) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     res.json({ doctor });

@@ -216,5 +216,70 @@ export const fa = {
 
   // Language switcher
   langEn: 'English',
-  langFa: 'فارسی'
+  langFa: 'فارسی',
+
+  // Profile page
+  navProfile: 'پروفایل',
+  profileTitle: 'پروفایل',
+  profileSubtitle: 'اطلاعات حساب و امنیت خود را مدیریت کنید.',
+  profileDetailsTitle: 'اطلاعات حساب',
+  profilePhone: 'شماره تلفن',
+  profileEmailLocked: 'ایمیل در این نسخه نمایشی قابل تغییر نیست.',
+  profileRole: 'نقش',
+  profileSave: 'ذخیره تغییرات',
+  profileSaving: 'در حال ذخیره...',
+  profileSaved: 'پروفایل به‌روزرسانی شد.',
+  profilePasswordTitle: 'تغییر رمز عبور',
+  profileCurrentPassword: 'رمز عبور فعلی',
+  profileNewPassword: 'رمز عبور جدید',
+  profileNewPasswordHint: 'حداقل ۸ نویسه، شامل حرف و رقم',
+  profileConfirmPassword: 'تکرار رمز عبور جدید',
+  profileChangePassword: 'تغییر رمز عبور',
+  profileChanging: 'در حال تغییر...',
+  profilePasswordChanged: 'رمز عبور با موفقیت تغییر کرد.',
+  profilePasswordMismatch: 'دو رمز عبور جدید یکسان نیستند.',
+
+  // Theme
+  themeDark: 'حالت تاریک',
+  themeLight: 'حالت روشن',
+
+  // Next visit banner
+  nextVisitLabel: 'نوبت بعدی شما',
+  nextVisitManage: 'مدیریت',
+
+  // Booking reason
+  reasonOptional: 'دلیل ویزیت (اختیاری)',
+  reasonPlaceholder: 'مثلاً پیگیری درمان، مرور جواب آزمایش...',
+
+  // CSV export
+  exportCsv: 'خروجی CSV',
+
+  // Localized API errors (matched by stable server error code)
+  errorValidationFailed: 'فیلدهای مشخص‌شده را بررسی کنید و دوباره تلاش کنید.',
+  errorEmailTaken: 'با این ایمیل قبلاً حسابی ساخته شده است.',
+  errorInvalidCredentials: 'ایمیل یا رمز عبور اشتباه است.',
+  errorAccountGone: 'این حساب دیگر وجود ندارد.',
+  errorWrongPassword: 'رمز عبور فعلی اشتباه است.',
+  errorPasswordUnchanged: 'رمز جدید باید با رمز فعلی متفاوت باشد.',
+  errorDateInPast: 'تاریخ نوبت باید امروز یا بعد از آن باشد.',
+  errorDoctorNotFound: 'پزشک پیدا نشد.',
+  errorOutsideWorkingHours: 'زمان انتخاب‌شده خارج از ساعات کاری پزشک است.',
+  errorSlotTaken: 'این بازه همین الان گرفته شد. لطفاً زمان دیگری انتخاب کنید.',
+  errorSlotAlreadyBooked: 'این بازه قبلاً رزرو شده است. لطفاً زمان دیگری انتخاب کنید.',
+  errorAppointmentNotFound: 'نوبت پیدا نشد.',
+  errorCancelForbidden: 'فقط می‌توانید نوبت‌های خودتان را لغو کنید.',
+  errorCancelNotAllowed: 'فقط نوبت‌های فعال قابل لغو هستند.',
+  errorRescheduleForbidden: 'فقط می‌توانید نوبت‌های خودتان را تغییر دهید.',
+  errorRescheduleNotAllowed: 'فقط نوبت‌های فعال قابل تغییر زمان هستند.',
+  errorNotYourQueue: 'فقط می‌توانید نوبت‌های صف خودتان را مدیریت کنید.',
+  errorForbidden: 'اجازه انجام این کار را ندارید.',
+  errorNoDoctorProfile: 'هیچ پروفایل پزشکی به این حساب متصل نیست.',
+  errorSameSlot: 'این نوبت همین حالا در این زمان شروع می‌شود. بازه دیگری انتخاب کنید.',
+  errorBadDateFormat: 'تاریخ باید به قالب تقویمی YYYY-MM-DD باشد.',
+  errorReviewNotAllowed: 'ثبت نظر فقط پس از یک ویزیت تکمیل‌شده ممکن است.',
+  errorNotificationNotFound: 'اعلان پیدا نشد.',
+  errorDuplicateResource: 'این مورد با رکورد موجود تداخل دارد.',
+  errorMalformedId: 'شناسه نامعتبر است.',
+  errorBadJson: 'بدنه درخواست باید JSON معتبر باشد.',
+  errorDbUnreachable: 'پایگاه داده در دسترس نیست. بعداً دوباره تلاش کنید.'
 };

@@ -10,7 +10,8 @@ function getToken() {
 }
 
 // Minimal fetch wrapper: JSON in/out, bearer token attached, errors thrown
-// as Error objects with the server message and HTTP status.
+// as Error objects with the server message, HTTP status and the stable
+// machine `code` used for client-side localization.
 export async function api(path, { method = 'GET', body, query } = {}) {
   const url = new URL(BASE + path, window.location.origin);
   if (query) {
@@ -36,6 +37,7 @@ export async function api(path, { method = 'GET', body, query } = {}) {
     const error = new Error(data.message ?? `Request failed (${res.status})`);
     error.status = res.status;
     error.details = data.details;
+    error.code = data.code;
     throw error;
   }
   return data;

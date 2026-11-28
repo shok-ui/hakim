@@ -41,8 +41,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // Replace the cached profile after a successful profile update so navbar
+  // and dashboards render the new name without a full reload.
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, ready, login, register, logout }}>
+    <AuthContext.Provider value={{ user, ready, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -21,7 +21,8 @@ export function validate({ body, query } = {}) {
             error.issues.map((issue) => ({
               path: issue.path.join('.') || 'value',
               message: issue.message
-            }))
+            })),
+            'VALIDATION_FAILED'
           )
         );
       } else {

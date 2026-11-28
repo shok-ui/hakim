@@ -39,7 +39,7 @@ export const verifyDoctor = asyncHandler(async (req, res) => {
   const { verified } = req.body;
 
   if (!mongoose.isValidObjectId(req.params.id)) {
-    throw new ApiError(404, 'Doctor not found');
+    throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
   }
 
   const doctor = await Doctor.findByIdAndUpdate(req.params.id, { verified }, { new: true })
@@ -47,7 +47,7 @@ export const verifyDoctor = asyncHandler(async (req, res) => {
     .lean();
 
   if (!doctor) {
-    throw new ApiError(404, 'Doctor not found');
+    throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
   }
 
   await bustPrefix('doctors:');

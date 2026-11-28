@@ -52,7 +52,7 @@ export const markRead = asyncHandler(async (req, res) => {
   }
 
   if (!mongoose.isValidObjectId(id)) {
-    throw new ApiError(404, 'Notification not found');
+    throw new ApiError(404, 'Notification not found', undefined, 'NOTIFICATION_NOT_FOUND');
   }
 
   const notification = await Notification.findOneAndUpdate(
@@ -62,7 +62,7 @@ export const markRead = asyncHandler(async (req, res) => {
   ).lean();
 
   if (!notification) {
-    throw new ApiError(404, 'Notification not found');
+    throw new ApiError(404, 'Notification not found', undefined, 'NOTIFICATION_NOT_FOUND');
   }
 
   res.json({ notification });

@@ -42,6 +42,11 @@ Hakim is a full-stack medical appointment platform. Patients discover verified d
 - **Reviews** - only patients with a completed appointment at a doctor can rate them (1-5 stars, one review per patient per doctor). Rating aggregates are stored on the doctor document.
 - **Roles** - patient, doctor and admin. New doctor profiles enter an admin verification queue before becoming public.
 - **Bilingual UI** - full English + Persian (Farsi) interface with a one-click language switcher, right-to-left layout, locale-aware dates and a persisted language choice. English is the default everywhere (code, commits, docs and UI).
+- **Patient profile & password rotation** - every account can edit its display name and phone and change the password (current-password check, strength rules, rate limited) at `PATCH /api/auth/me` and `POST /api/auth/change-password`.
+- **Localized API errors** - every API failure carries a stable machine `code` alongside the message; the SPA maps codes to translated strings, so booking conflicts and validation failures read natively in both languages.
+- **Light/dark theme** - navbar toggle with a persisted choice; the first visit follows the OS color scheme. Implemented with theme-aware CSS variables only, no extra dependency.
+- **Next-visit banner** - logged-in patients see their upcoming appointment (doctor, date, time) directly on the home page with a shortcut to manage it.
+- **Visit reason & CSV export** - patients can attach an optional reason to every booking (surfaced to the doctor in the dashboard) and export their appointment history as a UTF-8 CSV file.
 - **Security** - JWT authentication, bcrypt password hashing, role-based access control, strict input validation with Zod and Redis-backed rate limits (global, login, registration and booking).
 
 ## Architecture
@@ -155,6 +160,8 @@ docker compose up -d --build
 | POST | `/api/auth/register` | - | Sign up as patient or doctor |
 | POST | `/api/auth/login` | - | Log in, returns a JWT |
 | GET | `/api/auth/me` | any | Current profile |
+| PATCH | `/api/auth/me` | any | Update own name and phone |
+| POST | `/api/auth/change-password` | any | Verify current password and set a new one |
 | GET | `/api/doctors` | - | Directory with filters, sorting, paging |
 | GET | `/api/doctors/specialties` | - | Specialty list |
 | GET | `/api/doctors/:id` | - | Public profile with latest reviews |
@@ -215,7 +222,7 @@ cd server
 npm test
 ```
 
-Unit tests cover the slot engine (alignment, working hours, weekends, past filtering) and input validators. CI runs the same suite plus a production build of the client on every push.
+Unit tests cover the slot engine (alignment, working hours, weekends, past filtering), the profile/password validators and the appointment routes. CI runs the same suite plus a production build of the client on every push.
 
 ## Disclaimer
 

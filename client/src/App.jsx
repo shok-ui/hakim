@@ -11,6 +11,7 @@ import { Login } from './pages/Login.jsx';
 import { Register } from './pages/Register.jsx';
 import { MyAppointments } from './pages/MyAppointments.jsx';
 import { DoctorDashboard } from './pages/DoctorDashboard.jsx';
+import { Profile } from './pages/Profile.jsx';
 import { Notifications } from './pages/Notifications.jsx';
 import { AdminPanel } from './pages/AdminPanel.jsx';
 import { NotFound } from './pages/NotFound.jsx';
@@ -32,6 +33,14 @@ export function App() {
           <Route path="/doctors/:id" element={<DoctorDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireRole roles={['patient', 'doctor', 'admin']}>
+                <Profile />
+              </RequireRole>
+            }
+ />
           <Route
             path="/appointments"
             element={

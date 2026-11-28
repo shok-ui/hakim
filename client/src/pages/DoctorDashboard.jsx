@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { formatAppointmentWhen, formatDate } from '../utils/format.js';
 
 // Status -> translation key for badges in the visit history. Unknown raw
@@ -34,7 +35,7 @@ export function DoctorDashboard() {
       const data = await api('/appointments/doctor');
       setItems(data.items);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
@@ -51,7 +52,7 @@ export function DoctorDashboard() {
       setFlash(t('flashCancelled'));
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 
@@ -62,7 +63,7 @@ export function DoctorDashboard() {
       setFlash(action === 'complete' ? t('flashVisitCompleted') : t('flashNoShow'));
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 

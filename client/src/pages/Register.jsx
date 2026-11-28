@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 
 // Registration always creates patient accounts (POST /api/auth/register with
 // { name, email, password }); doctor profiles are created by the platform
@@ -26,7 +27,7 @@ export function Register() {
       await register({ name: form.name, email: form.email, password: form.password });
       navigate('/doctors');
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setBusy(false);
     }

@@ -46,22 +46,22 @@ router.post(
     const { doctorId, date, startMinute, reason } = req.body;
 
     if (!isValidDateStr(date) || isPastDate(date)) {
-      throw new ApiError(422, 'Appointment date must be today or later');
+      throw new ApiError(422, 'Appointment date must be today or later', undefined, 'DATE_IN_PAST');
     }
 
     const doctor = await Doctor.findById(doctorId);
     if (!doctor || !doctor.isActive) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     if (!isSlotInSchedule(doctor.schedule, date, startMinute)) {
-      throw new ApiError(422, 'The selected time is outside the doctor working hours');
+      throw new ApiError(422, 'The selected time is outside the doctor working hours', undefined, 'OUTSIDE_WORKING_HOURS');
     }
 
     const lockKey = `lock:slot:${doctorId}:${date}:${startMinute}`;
     const lock = await acquireLock(lockKey, 10);
     if (lock === null) {
-      throw new ApiError(409, 'This slot was just taken. Please pick another time.');
+      throw new ApiError(409, 'This slot was just taken. Please pick another time.', undefined, 'SLOT_TAKEN');
     }
 
     const existing = await Appointment.findOne({
@@ -71,7 +71,7 @@ router.post(
       status: 'booked'
     }).lean();
     if (existing) {
-      throw new ApiError(409, 'This slot is already booked. Please pick another time.');
+      throw new ApiError(409, 'This slot is already booked. Please pick another time.', undefined, 'SLOT_ALREADY_BOOKED');
     }
 
     const appointment = await Appointment.create({
@@ -125,7 +125,7 @@ router.get(
     const items = await Appointment.find(filter)
       .sort({ date: when === 'upcoming' ? 1 : -1, startMinute: when === 'upcoming' ? 1 : -1 })
       .limit(100)
-      .populate('doctor', 'name specialty city fee clinicAddress')
+      .populate('doctor', 'name specialty city fee clinicAddress schedule')
       .lean();
 
     res.json({ items });
@@ -146,13 +146,13 @@ router.get(
   asyncHandler(async (req, res) => {
     const profile = await Doctor.findOne({ user: req.user.id }).lean();
     if (!profile) {
-      throw new ApiError(404, 'No doctor profile is linked to this account');
+      throw new ApiError(404, 'No doctor profile is linked to this account', undefined, 'NO_DOCTOR_PROFILE');
     }
 
     const filter = { doctor: profile._id };
     if (req.validatedQuery.date) {
       if (!isValidDateStr(req.validatedQuery.date)) {
-        throw new ApiError(422, 'date must be an ISO calendar date (YYYY-MM-DD)');
+        throw new ApiError(422, 'date must be an ISO calendar date (YYYY-MM-DD)', undefined, 'BAD_DATE_FORMAT');
       }
       filter.date = req.validatedQuery.date;
     }
@@ -173,7 +173,7 @@ router.get(
 async function loadOwnedAppointment(req) {
   const appointment = await Appointment.findById(req.params.id);
   if (!appointment) {
-    throw new ApiError(404, 'Appointment not found');
+    throw new ApiError(404, 'Appointment not found', undefined, 'APPOINTMENT_NOT_FOUND');
   }
   return appointment;
 }
@@ -189,23 +189,23 @@ router.patch(
 
     if (req.user.role === 'patient') {
       if (String(appointment.patient) !== req.user.id) {
-        throw new ApiError(403, 'You can only cancel your own appointments');
+        throw new ApiError(403, 'You can only cancel your own appointments', undefined, 'CANCEL_FORBIDDEN');
       }
       if (appointment.status !== 'booked') {
-        throw new ApiError(409, 'Only active appointments can be cancelled');
+        throw new ApiError(409, 'Only active appointments can be cancelled', undefined, 'CANCEL_NOT_ALLOWED');
       }
       appointment.status = 'cancelled_by_patient';
     } else if (req.user.role === 'doctor') {
       const profile = await Doctor.findOne({ user: req.user.id }).lean();
       if (!profile || String(appointment.doctor) !== String(profile._id)) {
-        throw new ApiError(403, 'You can only manage appointments from your own queue');
+        throw new ApiError(403, 'You can only manage appointments from your own queue', undefined, 'NOT_YOUR_QUEUE');
       }
       if (appointment.status !== 'booked') {
-        throw new ApiError(409, 'Only active appointments can be cancelled');
+        throw new ApiError(409, 'Only active appointments can be cancelled', undefined, 'CANCEL_NOT_ALLOWED');
       }
       appointment.status = 'cancelled_by_clinic';
     } else {
-      throw new ApiError(403, 'You do not have permission to perform this action');
+      throw new ApiError(403, 'You do not have permission to perform this action', undefined, 'FORBIDDEN');
     }
 
     await appointment.save();
@@ -245,32 +245,32 @@ router.patch(
     const appointment = await loadOwnedAppointment(req);
 
     if (String(appointment.patient) !== req.user.id) {
-      throw new ApiError(403, 'You can only reschedule your own appointments');
+      throw new ApiError(403, 'You can only reschedule your own appointments', undefined, 'RESCHEDULE_FORBIDDEN');
     }
     if (appointment.status !== 'booked') {
-      throw new ApiError(409, 'Only active appointments can be rescheduled');
+      throw new ApiError(409, 'Only active appointments can be rescheduled', undefined, 'RESCHEDULE_NOT_ALLOWED');
     }
     if (!isValidDateStr(date) || isPastDate(date)) {
-      throw new ApiError(422, 'Appointment date must be today or later');
+      throw new ApiError(422, 'Appointment date must be today or later', undefined, 'DATE_IN_PAST');
     }
 
     const doctor = await Doctor.findById(appointment.doctor);
     if (!doctor || !doctor.isActive) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     if (appointment.date === date && appointment.startMinute === startMinute) {
-      throw new ApiError(422, 'The appointment already starts at this time. Pick a different slot.');
+      throw new ApiError(422, 'The appointment already starts at this time. Pick a different slot.', undefined, 'SAME_SLOT');
     }
 
     if (!isSlotInSchedule(doctor.schedule, date, startMinute)) {
-      throw new ApiError(422, 'The selected time is outside the doctor working hours');
+      throw new ApiError(422, 'The selected time is outside the doctor working hours', undefined, 'OUTSIDE_WORKING_HOURS');
     }
 
     const lockKey = `lock:slot:${appointment.doctor}:${date}:${startMinute}`;
     const lock = await acquireLock(lockKey, 10);
     if (lock === null) {
-      throw new ApiError(409, 'This slot was just taken. Please pick another time.');
+      throw new ApiError(409, 'This slot was just taken. Please pick another time.', undefined, 'SLOT_TAKEN');
     }
 
     const existing = await Appointment.findOne({
@@ -280,7 +280,7 @@ router.patch(
       status: 'booked'
     }).lean();
     if (existing) {
-      throw new ApiError(409, 'This slot is already booked. Please pick another time.');
+      throw new ApiError(409, 'This slot is already booked. Please pick another time.', undefined, 'SLOT_ALREADY_BOOKED');
     }
 
     const previousDate = appointment.date;
@@ -322,15 +322,15 @@ router.patch(
   asyncHandler(async (req, res) => {
     const profile = await Doctor.findOne({ user: req.user.id }).lean();
     if (!profile) {
-      throw new ApiError(404, 'No doctor profile is linked to this account');
+      throw new ApiError(404, 'No doctor profile is linked to this account', undefined, 'NO_DOCTOR_PROFILE');
     }
 
     const appointment = await loadOwnedAppointment(req);
     if (String(appointment.doctor) !== String(profile._id)) {
-      throw new ApiError(403, 'You can only manage appointments from your own queue');
+      throw new ApiError(403, 'You can only manage appointments from your own queue', undefined, 'NOT_YOUR_QUEUE');
     }
     if (appointment.status !== 'booked') {
-      throw new ApiError(409, 'Only active appointments can be updated');
+      throw new ApiError(409, 'Only active appointments can be updated', undefined, 'UPDATE_NOT_ALLOWED');
     }
 
     appointment.status = req.validatedQuery.action === 'complete' ? 'completed' : 'no_show';

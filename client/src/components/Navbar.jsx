@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { NotificationBell } from './NotificationBell.jsx';
 import { LanguageSwitcher } from './LanguageSwitcher.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -27,10 +28,12 @@ export function Navbar() {
         {user?.role === 'doctor' && <NavLink to="/dashboard">{t('navDashboard')}</NavLink>}
         {user?.role === 'admin' && <NavLink to="/admin">{t('navAdmin')}</NavLink>}
         {user && <NavLink to="/notifications">{t('navNotifications')}</NavLink>}
+        {user && <NavLink to="/profile">{t('navProfile')}</NavLink>}
       </nav>
 
       <div className="nav-actions">
         <LanguageSwitcher />
+        <ThemeToggle />
         {user ? (
           <>
             <NotificationBell />

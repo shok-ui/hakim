@@ -49,7 +49,7 @@ router.post(
 
     const doctor = await Doctor.findById(doctorId).lean();
     if (!doctor || !doctor.isActive) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     const hasCompletedVisit = await Appointment.exists({
@@ -58,7 +58,7 @@ router.post(
       status: 'completed'
     });
     if (!hasCompletedVisit) {
-      throw new ApiError(403, 'You can review a doctor after a completed appointment');
+      throw new ApiError(403, 'You can review a doctor after a completed appointment', undefined, 'REVIEW_NOT_ALLOWED');
     }
 
     const review = await Review.findOneAndUpdate(
@@ -82,7 +82,7 @@ router.get(
     const { page, limit } = req.validatedQuery;
 
     if (!mongoose.isValidObjectId(doctorId)) {
-      throw new ApiError(404, 'Doctor not found');
+      throw new ApiError(404, 'Doctor not found', undefined, 'DOCTOR_NOT_FOUND');
     }
 
     const [items, total] = await Promise.all([

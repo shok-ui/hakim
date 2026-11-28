@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 import { formatDate } from '../utils/format.js';
 
 // Admin view over the live endpoints:
@@ -26,7 +27,7 @@ export function AdminPanel() {
       setStats(statResult);
       setPending(pendingResult.items);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setLoading(false);
     }
@@ -43,7 +44,7 @@ export function AdminPanel() {
       setFlash(t('flashDoctorVerified'));
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     }
   };
 

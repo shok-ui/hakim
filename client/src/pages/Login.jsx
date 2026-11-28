@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import { errorText } from '../i18n/errors.js';
 
 // Demo accounts seeded by the API (all with password Hakim#12345).
 // The third column is an i18n key, not display text.
@@ -32,7 +33,7 @@ export function Login() {
       await login(form.email.trim(), form.password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.message);
+      setError(errorText(err, t));
     } finally {
       setBusy(false);
     }
