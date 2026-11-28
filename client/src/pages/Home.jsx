@@ -38,6 +38,9 @@ export function Home() {
   const [topDoctors, setTopDoctors] = useState([]);
   const [nextVisit, setNextVisit] = useState(null);
   const [form, setForm] = useState({ specialty: '', city: '' });
+  const [symptom, setSymptom] = useState('');
+  const [recommendation, setRecommendation] = useState(null);
+  const [recommending, setRecommending] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -75,6 +78,22 @@ export function Home() {
   const search = (e) => {
     e.preventDefault();
     navigate('/doctors', { state: { specialty: form.specialty, city: form.city } });
+  };
+
+  // Symptom-based specialty suggestion, powered by GET /api/doctors/recommend.
+  // The server matches English phrases and their Persian aliases alike.
+  const recommend = async (event) => {
+    event.preventDefault();
+    const query = symptom.trim();
+    if (query.length < 2) return;
+    setRecommending(true);
+    try {
+      setRecommendation(await api('/doctors/recommend', { query: { symptom: query } }));
+    } catch {
+      setRecommendation(null);
+    } finally {
+      setRecommending(false);
+    }
   };
 
   const features = [1, 2, 3, 4].map((n) => ({
@@ -137,6 +156,62 @@ export function Home() {
           </div>
         </section>
       )}
+
+      <section className="container section">
+        <div className="recommender">
+          <div className="recommender-copy">
+            <h2>{t('recommenderTitle')}</h2>
+            <p className="muted">{t('recommenderSubtitle')}</p>
+            <form className="recommender-form" onSubmit={recommend}>
+              <input
+                type="text"
+                value={symptom}
+                onChange={(e) => setSymptom(e.target.value)}
+                placeholder={t('symptomPlaceholder')}
+                aria-label={t('recommenderTitle')}
+                maxLength={120}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={recommending || symptom.trim().length < 2}
+              >
+                {recommending ? t('recommenderSearching') : t('recommenderButton')}
+              </button>
+            </form>
+            <p className="muted recommender-hint">{t('recommenderHint')}</p>
+
+            {recommendation && (
+              <div className="recommender-result">
+                {recommendation.matched.length > 0 ? (
+                  <p className="muted">
+                    {t('matchedPhrases', { list: recommendation.matched.join(', ') })}
+                  </p>
+                ) : (
+                  <p className="muted">{t('noMatchGeneral')}</p>
+                )}
+                <div className="chip-row">
+                  {recommendation.specialties.map((s) => (
+                    <Link key={s} className="chip" to="/doctors" state={{ specialty: s }}>
+                      {s}
+                    </Link>
+                  ))}
+                </div>
+                {recommendation.doctors.length > 0 && (
+                  <>
+                    <h3>{t('recommendedDoctors')}</h3>
+                    <div className="card-grid">
+                      {recommendation.doctors.slice(0, 3).map((doctor) => (
+                        <DoctorCard key={doctor._id} doctor={doctor} />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="container section">
         <h2>{t('browseBySpecialty')}</h2>

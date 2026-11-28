@@ -1142,3 +1142,118 @@ html[data-theme='dark'] .hero-search input {
   color: #e2e8f0;
   border-color: rgba(255, 255, 255, 0.25);
 }
+
+/* ---------- Symptom recommender ---------- */
+.recommender {
+  background: linear-gradient(135deg, var(--teal-soft), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+.recommender h2 {
+  margin-top: 0;
+}
+
+.recommender-form {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0.35rem;
+  max-width: 640px;
+}
+
+.recommender-form input {
+  flex: 1;
+}
+
+.recommender-hint {
+  font-size: 0.85rem;
+}
+
+.recommender-result {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+.recommender-result h3 {
+  margin-top: 1.25rem;
+}
+
+/* ---------- Doctor practice editor ---------- */
+.practice-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.practice-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.practice-panel h2 {
+  margin-top: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.75rem 0;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.day-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.day-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg);
+}
+
+.day-check input {
+  margin: 0;
+}
+
+.day-check.active {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .practice-editor {
+    grid-template-columns: 1fr;
+  }
+  .recommender-form {
+    flex-direction: column;
+  }
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -73,7 +74,12 @@ export function DoctorDashboard() {
 
   return (
     <div className="container section">
-      <h1>{t('dashboardTitle')}</h1>
+      <div className="section-head">
+        <h1>{t('dashboardTitle')}</h1>
+        <Link className="btn btn-ghost" to="/practice">
+          {t('editPractice')}
+        </Link>
+      </div>
       <p className="muted">{t('dashboardWelcome', { name: user.name })}</p>
 
       <div className="stat-row">

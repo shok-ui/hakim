@@ -280,5 +280,52 @@ export const en = {
   errorDuplicateResource: 'The requested resource conflicts with an existing record.',
   errorMalformedId: 'Malformed identifier.',
   errorBadJson: 'Request body must be valid JSON.',
-  errorDbUnreachable: 'The database is not reachable. Please try again later.'
+  errorDbUnreachable: 'The database is not reachable. Please try again later.',
+
+  // Symptom recommender
+  recommenderTitle: 'Not sure which doctor?',
+  recommenderSubtitle: 'Describe your symptom and we will suggest the right specialty.',
+  symptomPlaceholder: 'e.g. chest pain, migraine, toothache...',
+  recommenderButton: 'Suggest specialty',
+  recommenderSearching: 'Looking for the best match...',
+  recommenderHint: 'Try: headache, rash, anxiety, diabetes...',
+  matchedPhrases: 'Matched: {list}',
+  noMatchGeneral: 'No exact match - a general practitioner is a safe start.',
+  suggestedSpecialties: 'Suggested specialties',
+  recommendedDoctors: 'Top doctors for you',
+
+  // Calendar export
+  addToCalendar: 'Add to calendar',
+
+  // Doctor practice editor (public profile + weekly schedule)
+  navPractice: 'My practice',
+  practiceTitle: 'My practice',
+  practiceSubtitle: 'Update your public profile, consultation fee and weekly schedule.',
+  editPractice: 'Edit profile & schedule',
+  sectionProfile: 'Public profile',
+  sectionSchedule: 'Weekly schedule',
+  bio: 'Bio',
+  bioPlaceholder: 'Tell patients about your expertise...',
+  consultationFee: 'Consultation fee ($)',
+  yearsExperience: 'Years of experience',
+  clinicAddress: 'Clinic address',
+  clinicAddressPlaceholder: 'Street, building, floor...',
+  educationList: 'Education (one per line)',
+  workDays: 'Work days',
+  day0: 'Sun',
+  day1: 'Mon',
+  day2: 'Tue',
+  day3: 'Wed',
+  day4: 'Thu',
+  day5: 'Fri',
+  day6: 'Sat',
+  workStart: 'Work starts',
+  workEnd: 'Work ends',
+  slotLength: 'Slot length (minutes)',
+  savePractice: 'Save changes',
+  savingPractice: 'Saving...',
+  practiceSaved: 'Saved. Patients see the new version immediately.',
+  practiceNotFound: 'No doctor profile is linked to this account.',
+  pickWorkDays: 'Pick at least one work day.',
+  loadingPractice: 'Loading your profile...'
 };

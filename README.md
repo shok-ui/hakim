@@ -34,6 +34,7 @@ Hakim is a full-stack medical appointment platform. Patients discover verified d
 ## Features
 
 - **Doctor discovery** - filter the directory by specialty, city, minimum rating and maximum fee, search by name, sort by rating, experience or price. Results are cached in Redis for fast repeat searches.
+- **Symptom-based recommender** - patients describe how they feel in plain English or Persian ("chest pain", "درد قفسه سینه") and the home page suggests matching specialties plus the top-rated doctors in them, powered by a bilingual symptom guide on the API.
 - **Doctor profiles** - bio, years of experience, clinic address, consultation fee, verified badge and patient reviews with star ratings.
 - **Smart booking** - each doctor defines weekly work days and a working window; the API expands it into bookable slots (30-minute by default, configurable per doctor) and disables past days, non-working days and taken slots. Availability is cached and invalidated on every booking or cancellation.
 - **Double-booking protection** - a short Redis lock turns racing requests into a clean 409, and a MongoDB partial unique index on active appointments is the final guarantee.
@@ -42,6 +43,8 @@ Hakim is a full-stack medical appointment platform. Patients discover verified d
 - **Reviews** - only patients with a completed appointment at a doctor can rate them (1-5 stars, one review per patient per doctor). Rating aggregates are stored on the doctor document.
 - **Roles** - patient, doctor and admin. New doctor profiles enter an admin verification queue before becoming public.
 - **Bilingual UI** - full English + Persian (Farsi) interface with a one-click language switcher, right-to-left layout, locale-aware dates and a persisted language choice. English is the default everywhere (code, commits, docs and UI).
+- **Doctor self-service practice editor** - doctors update their bio, fee, city, clinic address, education list and weekly schedule (work days, working window, slot length) from a dedicated page; saves bust the directory caches so public pages update instantly.
+- **Calendar export** - patients download any upcoming appointment as an RFC 5545 `.ics` invite (UTC times, slot-length duration, clinic address and visit reason) and add it to any calendar app.
 - **Patient profile & password rotation** - every account can edit its display name and phone and change the password (current-password check, strength rules, rate limited) at `PATCH /api/auth/me` and `POST /api/auth/change-password`.
 - **Localized API errors** - every API failure carries a stable machine `code` alongside the message; the SPA maps codes to translated strings, so booking conflicts and validation failures read natively in both languages.
 - **Light/dark theme** - navbar toggle with a persisted choice; the first visit follows the OS color scheme. Implemented with theme-aware CSS variables only, no extra dependency.
@@ -164,22 +167,26 @@ docker compose up -d --build
 | POST | `/api/auth/change-password` | any | Verify current password and set a new one |
 | GET | `/api/doctors` | - | Directory with filters, sorting, paging |
 | GET | `/api/doctors/specialties` | - | Specialty list |
+| GET | `/api/doctors/recommend` | - | Symptom -> specialties + top doctors (en/fa phrases) |
 | GET | `/api/doctors/:id` | - | Public profile with latest reviews |
 | GET | `/api/doctors/:id/slots` | - | Availability for `?date=YYYY-MM-DD` |
-| PUT | `/api/doctors/me` | doctor | Update own profile |
+| GET | `/api/doctors/me` | doctor | Own profile for the practice editor |
+| PUT | `/api/doctors/me` | doctor | Update own profile and weekly schedule |
 | POST | `/api/doctors/:id/reviews` | patient | Review after a completed visit |
 | POST | `/api/appointments` | patient | Book a slot |
-| GET | `/api/appointments/mine` | patient/doctor | `?scope=upcoming` or `history` |
-| PATCH | `/api/appointments/:id/confirm` | doctor | Confirm a pending request |
-| PATCH | `/api/appointments/:id/complete` | doctor | Mark a visit as completed |
-| PATCH | `/api/appointments/:id/cancel` | parties | Cancel while pending/confirmed |
+| GET | `/api/appointments/mine` | patient/doctor | `?when=upcoming`, `past` or `all` |
+| GET | `/api/appointments/doctor` | doctor | Queue with populated patient names |
+| PATCH | `/api/appointments/:id/reschedule` | patient | Move a booked visit to another free slot |
+| PATCH | `/api/appointments/:id/status` | doctor | `complete` or `no-show` a booked visit |
+| PATCH | `/api/appointments/:id/cancel` | parties | Cancel a booked visit |
+| GET | `/api/reviews/doctor/:doctorId` | - | Paged reviews of one doctor |
 | GET | `/api/notifications` | any | Inbox with unread count |
 | GET | `/api/notifications/unread-count` | any | Badge value |
 | PATCH | `/api/notifications/:id/read` | any | Mark one (`all` marks everything) |
 | GET | `/api/admin/doctors/pending` | admin | Verification queue |
 | PATCH | `/api/admin/doctors/:id/verify` | admin | Approve a doctor profile |
 | GET | `/api/admin/stats` | admin | Platform counters |
-| GET | `/health` | - | Liveness probe |
+| GET | `/api/health` | - | Liveness probe (mongo/redis status) |
 
 Errors always return `{ "message": "...", "details": [...]? }` with a proper HTTP status (400, 401, 403, 404, 409, 429, 500).
 

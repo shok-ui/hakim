@@ -281,5 +281,52 @@ export const fa = {
   errorDuplicateResource: 'این مورد با رکورد موجود تداخل دارد.',
   errorMalformedId: 'شناسه نامعتبر است.',
   errorBadJson: 'بدنه درخواست باید JSON معتبر باشد.',
-  errorDbUnreachable: 'پایگاه داده در دسترس نیست. بعداً دوباره تلاش کنید.'
+  errorDbUnreachable: 'پایگاه داده در دسترس نیست. بعداً دوباره تلاش کنید.',
+
+  // Symptom recommender
+  recommenderTitle: 'نمی‌دانید کدام پزشک؟',
+  recommenderSubtitle: 'علامت خود را توصیف کنید تا تخصص مناسب را پیشنهاد دهیم.',
+  symptomPlaceholder: 'مثلاً درد قفسه سینه، میگرن، دندان درد...',
+  recommenderButton: 'پیشنهاد تخصص',
+  recommenderSearching: 'در حال یافتن بهترین تطبیق...',
+  recommenderHint: 'امتحان کنید: سردرد، جوش پوستی، اضطراب، دیابت...',
+  matchedPhrases: 'تطبیق‌شده: {list}',
+  noMatchGeneral: 'تطبیق دقیقی پیدا نشد - پزشک عمومی شروع مطمئنی است.',
+  suggestedSpecialties: 'تخصص‌های پیشنهادی',
+  recommendedDoctors: 'پزشکان برتر برای شما',
+
+  // Calendar export
+  addToCalendar: 'افزودن به تقویم',
+
+  // Doctor practice editor (public profile + weekly schedule)
+  navPractice: 'مطب من',
+  practiceTitle: 'مطب من',
+  practiceSubtitle: 'پروفایل عمومی، دستمزد ویزیت و برنامه هفتگی خود را به‌روزرسانی کنید.',
+  editPractice: 'ویرایش پروفایل و برنامه کاری',
+  sectionProfile: 'پروفایل عمومی',
+  sectionSchedule: 'برنامه هفتگی',
+  bio: 'معرفی',
+  bioPlaceholder: 'درباره تخصص خود به بیماران بگویید...',
+  consultationFee: 'دستمزد ویزیت (دلار)',
+  yearsExperience: 'سال سابقه',
+  clinicAddress: 'نشانی مطب',
+  clinicAddressPlaceholder: 'خیابان، ساختمان، طبقه...',
+  educationList: 'تحصیلات (هر خط یک مورد)',
+  workDays: 'روزهای کاری',
+  day0: 'یکشنبه',
+  day1: 'دوشنبه',
+  day2: 'سه‌شنبه',
+  day3: 'چهارشنبه',
+  day4: 'پنجشنبه',
+  day5: 'جمعه',
+  day6: 'شنبه',
+  workStart: 'شروع کار',
+  workEnd: 'پایان کار',
+  slotLength: 'طول هر نوبت (دقیقه)',
+  savePractice: 'ذخیره تغییرات',
+  savingPractice: 'در حال ذخیره...',
+  practiceSaved: 'ذخیره شد. بیماران بلافاصله نسخه جدید را می‌بینند.',
+  practiceNotFound: 'هیچ پروفایل پزشکی به این حساب متصل نیست.',
+  pickWorkDays: 'حداقل یک روز کاری انتخاب کنید.',
+  loadingPractice: 'در حال بارگذاری پروفایل شما...'
 };

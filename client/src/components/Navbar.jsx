@@ -26,6 +26,7 @@ export function Navbar() {
         <NavLink to="/doctors">{t('navFindDoctors')}</NavLink>
         {user?.role === 'patient' && <NavLink to="/appointments">{t('navMyAppointments')}</NavLink>}
         {user?.role === 'doctor' && <NavLink to="/dashboard">{t('navDashboard')}</NavLink>}
+        {user?.role === 'doctor' && <NavLink to="/practice">{t('navPractice')}</NavLink>}
         {user?.role === 'admin' && <NavLink to="/admin">{t('navAdmin')}</NavLink>}
         {user && <NavLink to="/notifications">{t('navNotifications')}</NavLink>}
         {user && <NavLink to="/profile">{t('navProfile')}</NavLink>}

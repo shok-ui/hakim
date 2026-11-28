@@ -4,6 +4,7 @@ import { api } from '../api/client.js';
 import { useI18n } from '../i18n/index.jsx';
 import { errorText } from '../i18n/errors.js';
 import { formatAppointmentWhen } from '../utils/format.js';
+import { downloadAppointmentIcs } from '../utils/calendar.js';
 import { SlotPicker } from '../components/SlotPicker.jsx';
 
 // Status -> translation key + badge class for the live appointment statuses.
@@ -174,6 +175,13 @@ export function MyAppointments() {
                   <span className={`badge ${cls}`}>{label}</span>
                   {apt.status === 'booked' && (
                     <>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() => downloadAppointmentIcs(apt)}
+                      >
+                        {t('addToCalendar')}
+                      </button>
                       <button
                         type="button"
                         className="btn btn-ghost"
