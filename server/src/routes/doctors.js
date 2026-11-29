@@ -14,7 +14,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 const router = Router();
 
 const CARD_PROJECTION =
-  'name specialty city bio fee experienceYears clinicAddress ratingAvg ratingCount schedule';
+  'name specialty city bio fee photo experienceYears clinicAddress ratingAvg ratingCount schedule';
 
 const listQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),

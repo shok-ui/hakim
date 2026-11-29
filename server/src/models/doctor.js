@@ -84,6 +84,15 @@ const doctorSchema = new mongoose.Schema(
       maxlength: 1200,
       default: ''
     },
+    // Path of the portrait served by the client bundle (public/images).
+    // Seeded profiles carry local portraits; doctor-uploaded profiles may
+    // stay empty and the UI falls back to initials.
+    photo: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: ''
+    },
     education: {
       type: [String],
       default: []

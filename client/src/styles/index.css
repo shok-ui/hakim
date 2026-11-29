@@ -1257,3 +1257,361 @@ html[data-theme='dark'] .hero-search input {
     flex-direction: column;
   }
 }
+
+/* ---------- Landing: hero visual, stories, categories, featured, clinics ---------- */
+
+.hero-two-col {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.hero-visual {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(2, 44, 40, 0.35);
+  border: 4px solid rgba(255, 255, 255, 0.25);
+}
+.hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  margin-top: 1.1rem;
+  font-size: 0.88rem;
+  color: #eafffa;
+}
+.hero-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.hero-trust-item svg {
+  width: 16px;
+  height: 16px;
+}
+
+.slider-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+.slider-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--teal-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.slider-btn:hover {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+.slider-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Stories: photo circles like a social app */
+.stories-row {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 0.35rem 0.15rem 0.9rem;
+  scrollbar-width: thin;
+}
+.story {
+  flex: 0 0 auto;
+  width: 88px;
+  text-align: center;
+  scroll-snap-align: start;
+  text-decoration: none;
+}
+.story:hover {
+  text-decoration: none;
+}
+.story-ring {
+  display: block;
+  width: 74px;
+  height: 74px;
+  margin: 0 auto;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(var(--teal), #14b8a6, #2dd4bf, var(--teal-dark), var(--teal));
+}
+.story-ring img,
+.story-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2.5px solid var(--card);
+  object-fit: cover;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+.story-name {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.story-spec {
+  display: block;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Category tiles: sliding icon strip */
+.cats-slider {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 0.35rem 0.15rem 0.9rem;
+  scrollbar-width: thin;
+}
+.cat-tile {
+  flex: 0 0 auto;
+  width: 118px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.9rem 0.6rem 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.cat-tile:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  border-color: var(--teal);
+}
+.cat-tile-all {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+.cat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+.cat-icon svg {
+  width: 26px;
+  height: 26px;
+}
+.cat-tile-all .cat-icon {
+  background: var(--card);
+}
+.cat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Featured doctors: photo + story spotlight */
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.featured-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.featured-photo {
+  height: 210px;
+  overflow: hidden;
+  background: var(--teal-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.featured-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keep faces in frame: cover-cropping a square portrait into a wide
+     slot would otherwise cut the head off. */
+  object-position: 50% 18%;
+}
+.featured-photo .avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 1.6rem;
+  border-radius: 50%;
+}
+.featured-body {
+  padding: 0.9rem 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+.featured-bio {
+  font-size: 0.88rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.featured-edu {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+}
+.featured-edu svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--teal-dark);
+}
+.featured-book {
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+/* Partner clinics */
+.clinics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.clinic-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.clinic-photo {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+.clinic-body {
+  padding: 0.8rem 0.9rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+.clinic-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.clinic-city {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+.clinic-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+.clinic-addr svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin-top: 0.14rem;
+  color: var(--teal-dark);
+}
+.clinic-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--teal-dark);
+}
+.clinic-tel svg {
+  width: 15px;
+  height: 15px;
+}
+.clinics-hint {
+  font-size: 0.85rem;
+}
+
+/* Photo avatars inside doctor cards */
+.avatar-photo {
+  object-fit: cover;
+  width: 62px;
+  height: 62px;
+}
+
+@media (max-width: 980px) {
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+  .clinics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero-two-col {
+    grid-template-columns: 1fr;
+  }
+  .hero-visual {
+    max-height: 240px;
+  }
+}
+@media (max-width: 560px) {
+  .clinics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html[dir='rtl'] .featured-edu svg,
+html[dir='rtl'] .clinic-addr svg,
+html[dir='rtl'] .clinic-tel svg,
+html[dir='rtl'] .hero-trust-item svg {
+  transform: scaleX(-1);
+}

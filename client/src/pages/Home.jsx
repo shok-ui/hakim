@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { DoctorCard } from '../components/DoctorCard.jsx';
+import { SpecialtyIcon } from '../components/SpecialtyIcon.jsx';
 import { formatAppointmentWhen } from '../utils/format.js';
+import { specialtyLabel, cityLabel, doctorNameLabel } from '../utils/labels.js';
+import { RatingStars } from '../components/RatingStars.jsx';
 
 // Inline feature icons keep the landing page dependency-free.
 const FEATURE_ICONS = [
@@ -30,8 +33,41 @@ const FEATURE_ICONS = [
   </svg>
 ];
 
+// Demo network of Iranian partner clinics shown on the landing page. Names,
+// addresses and phone numbers are localized in both dictionaries; photos are
+// bundled under public/images/clinics.
+const CLINIC_SECTIONS = [1, 2, 3, 4];
+
+const CHEVRON_LEFT = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+);
+const CHEVRON_RIGHT = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+const PIN_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 0 1 16 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+const PHONE_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.8.7a2 2 0 0 1 1.7 2z" />
+  </svg>
+);
+const GRAD_CAP_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M22 10 12 5 2 10l10 5 10-5z" />
+    <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" />
+  </svg>
+);
+
 export function Home() {
-  const { t, dateLocale } = useI18n();
+  const { t, dateLocale, dir } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [specialties, setSpecialties] = useState([]);
@@ -41,6 +77,8 @@ export function Home() {
   const [symptom, setSymptom] = useState('');
   const [recommendation, setRecommendation] = useState(null);
   const [recommending, setRecommending] = useState(false);
+  const catsRef = useRef(null);
+  const storiesRef = useRef(null);
 
   useEffect(() => {
     (async () => {
@@ -96,6 +134,15 @@ export function Home() {
     }
   };
 
+  // Scroll helpers stay direction-aware: in RTL the visual "forward"
+  // direction is a negative scrollLeft delta in modern browsers.
+  const scrollRow = (ref, forward) => {
+    const node = ref.current;
+    if (!node) return;
+    const sign = dir === 'rtl' ? -1 : 1;
+    node.scrollBy({ left: sign * (forward ? 1 : -1) * 280, behavior: 'smooth' });
+  };
+
   const features = [1, 2, 3, 4].map((n) => ({
     icon: FEATURE_ICONS[n - 1],
     title: t(`feature${n}Title`),
@@ -104,36 +151,55 @@ export function Home() {
 
   const faqs = [1, 2, 3, 4].map((n) => ({ q: t(`faq${n}Q`), a: t(`faq${n}A`) }));
 
+  const storyDoctors = topDoctors.slice(0, 8);
+  const featuredDoctors = topDoctors.slice(0, 3);
+  // Short first name for story bubbles: strips the English or Persian
+  // honorific before taking the given name. The Persian honorific appears
+  // here as a match pattern only, mirroring the aliases in the symptom
+  // matcher on the server.
+  const shortName = (name) =>
+    (name ?? '').replace(/^(dr\.?|دکتر)\s*/i, '').split(/\s+/)[0] || name;
+
   return (
     <div>
       <section className="hero">
-        <div className="container hero-inner">
-          <h1>{t('heroTitle')}</h1>
-          <p>{t('heroSubtitle')}</p>
-          <form className="hero-search" onSubmit={search}>
-            <select
-              value={form.specialty}
-              onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-              aria-label={t('specialty')}
-            >
-              <option value="">{t('heroAllSpecialties')}</option>
-              {specialties.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              placeholder={t('city')}
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              aria-label={t('city')}
-            />
-            <button type="submit" className="btn btn-primary">
-              {t('heroSearch')}
-            </button>
-          </form>
+        <div className="container hero-inner hero-two-col">
+          <div className="hero-copy">
+            <h1>{t('heroTitle')}</h1>
+            <p>{t('heroSubtitle')}</p>
+            <form className="hero-search" onSubmit={search}>
+              <select
+                value={form.specialty}
+                onChange={(e) => setForm({ ...form, specialty: e.target.value })}
+                aria-label={t('specialty')}
+              >
+                <option value="">{t('heroAllSpecialties')}</option>
+                {specialties.map((s) => (
+                  <option key={s} value={s}>
+                    {specialtyLabel(t, s)}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder={t('city')}
+                value={form.city}
+                onChange={(e) => setForm({ ...form, city: e.target.value })}
+                aria-label={t('city')}
+              />
+              <button type="submit" className="btn btn-primary">
+                {t('heroSearch')}
+              </button>
+            </form>
+            <div className="hero-trust">
+              <span className="hero-trust-item">{PIN_ICON}{t('heroTrustClinics')}</span>
+              <span className="hero-trust-item">{t('heroTrustVerified')}</span>
+              <span className="hero-trust-item">{t('heroTrustSupport')}</span>
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <img src="/images/hero-team.jpg" alt="" loading="eager" />
+          </div>
         </div>
       </section>
 
@@ -143,7 +209,7 @@ export function Home() {
             <div className="next-visit-info">
               <span className="next-visit-label">{t('nextVisitLabel')}</span>
               <strong>
-                {nextVisit.doctor?.name}
+                {nextVisit.doctor ? doctorNameLabel(t, nextVisit.doctor.name) : ''}
                 {nextVisit.doctor?.specialty ? ` - ${nextVisit.doctor.specialty}` : ''}
               </strong>
               <span className="muted">
@@ -156,6 +222,120 @@ export function Home() {
           </div>
         </section>
       )}
+
+      <section className="container section stories-section">
+        <div className="section-head">
+          <h2>{t('storiesTitle')}</h2>
+          <div className="slider-btns">
+            <button type="button" className="slider-btn" onClick={() => scrollRow(storiesRef, false)} aria-label={t('scrollBack')}>
+              {dir === 'rtl' ? CHEVRON_RIGHT : CHEVRON_LEFT}
+            </button>
+            <button type="button" className="slider-btn" onClick={() => scrollRow(storiesRef, true)} aria-label={t('scrollForward')}>
+              {dir === 'rtl' ? CHEVRON_LEFT : CHEVRON_RIGHT}
+            </button>
+          </div>
+        </div>
+        <div className="stories-row" ref={storiesRef}>
+          {storyDoctors.map((doctor) => (
+            <Link key={doctor._id} to={`/doctors/${doctor._id}`} className="story" title={doctor.name}>
+              <span className="story-ring">
+                {doctor.photo ? (
+                  <img src={doctor.photo} alt={t('doctorPhotoAlt', { name: doctorNameLabel(t, doctor.name) })} loading="lazy" />
+                ) : (
+                  <span className="story-fallback">{shortName(doctorNameLabel(t, doctor.name)).slice(0, 2)}</span>
+                )}
+              </span>
+              <span className="story-name">{shortName(doctorNameLabel(t, doctor.name))}</span>
+              <span className="story-spec muted">{specialtyLabel(t, doctor.specialty)}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <h2>{t('browseBySpecialty')}</h2>
+          <div className="slider-btns">
+            <button type="button" className="slider-btn" onClick={() => scrollRow(catsRef, false)} aria-label={t('scrollBack')}>
+              {dir === 'rtl' ? CHEVRON_RIGHT : CHEVRON_LEFT}
+            </button>
+            <button type="button" className="slider-btn" onClick={() => scrollRow(catsRef, true)} aria-label={t('scrollForward')}>
+              {dir === 'rtl' ? CHEVRON_LEFT : CHEVRON_RIGHT}
+            </button>
+          </div>
+        </div>
+        <div className="cats-slider" ref={catsRef}>
+          <Link to="/doctors" className="cat-tile cat-tile-all">
+            <span className="cat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+                <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+                <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+                <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+              </svg>
+            </span>
+            <span className="cat-label">{t('heroAllSpecialties')}</span>
+          </Link>
+          {specialties.map((s) => (
+            <Link key={s} to="/doctors" state={{ specialty: s }} className="cat-tile">
+              <span className="cat-icon">
+                <SpecialtyIcon name={s} />
+              </span>
+              <span className="cat-label">{specialtyLabel(t, s)}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <h2>{t('topRated')}</h2>
+          <Link to="/doctors" className="link">
+            {t('seeAll')}
+          </Link>
+        </div>
+        <div className="card-grid">
+          {topDoctors.map((doctor) => (
+            <DoctorCard key={doctor._id} doctor={doctor} />
+          ))}
+        </div>
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <h2>{t('featuredTitle')}</h2>
+          <Link to="/doctors" className="link">
+            {t('seeAll')}
+          </Link>
+        </div>
+        <div className="featured-grid">
+          {featuredDoctors.map((doctor) => (
+            <article key={doctor._id} className="featured-card">
+              <div className="featured-photo">
+                {doctor.photo ? (
+                  <img src={doctor.photo} alt={t('doctorPhotoAlt', { name: doctorNameLabel(t, doctor.name) })} loading="lazy" />
+                ) : (
+                  <span className="avatar">{(doctor.name ?? 'Dr').replace(/^Dr\.?\s*/i, '').slice(0, 2).toUpperCase()}</span>
+                )}
+              </div>
+              <div className="featured-body">
+                <h3>{doctorNameLabel(t, doctor.name)}</h3>
+                <p className="muted">
+                  {specialtyLabel(t, doctor.specialty)} - {cityLabel(t, doctor.city)}
+                </p>
+                <RatingStars value={doctor.ratingAvg} count={doctor.ratingCount} />
+                <p className="muted featured-bio">{doctor.bio}</p>
+                {doctor.education?.[0] && (
+                  <p className="featured-edu muted">{GRAD_CAP_ICON}{doctor.education[0]}</p>
+                )}
+                <Link className="btn btn-primary featured-book" to={`/doctors/${doctor._id}`}>
+                  {t('featuredBook')}
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className="container section">
         <div className="recommender">
@@ -193,7 +373,7 @@ export function Home() {
                 <div className="chip-row">
                   {recommendation.specialties.map((s) => (
                     <Link key={s} className="chip" to="/doctors" state={{ specialty: s }}>
-                      {s}
+                      {specialtyLabel(t, s)}
                     </Link>
                   ))}
                 </div>
@@ -210,31 +390,6 @@ export function Home() {
               </div>
             )}
           </div>
-        </div>
-      </section>
-
-      <section className="container section">
-        <h2>{t('browseBySpecialty')}</h2>
-        <div className="chip-row">
-          {specialties.map((s) => (
-            <Link key={s} className="chip" to="/doctors" state={{ specialty: s }}>
-              {s}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="container section">
-        <div className="section-head">
-          <h2>{t('topRated')}</h2>
-          <Link to="/doctors" className="link">
-            {t('seeAll')}
-          </Link>
-        </div>
-        <div className="card-grid">
-          {topDoctors.map((doctor) => (
-            <DoctorCard key={doctor._id} doctor={doctor} />
-          ))}
         </div>
       </section>
 
@@ -269,6 +424,31 @@ export function Home() {
             <h3>{t('step3Title')}</h3>
             <p className="muted">{t('step3Desc')}</p>
           </div>
+        </div>
+      </section>
+
+      <section className="container section">
+        <div className="section-head">
+          <h2>{t('clinicsTitle')}</h2>
+          <span className="muted clinics-hint">{t('clinicsSubtitle')}</span>
+        </div>
+        <div className="clinics-grid">
+          {CLINIC_SECTIONS.map((n) => (
+            <article key={n} className="clinic-card">
+              <img className="clinic-photo" src={`/images/clinics/c0${n}.jpg`} alt={t(`clinic${n}Name`)} loading="lazy" />
+              <div className="clinic-body">
+                <div className="clinic-title-row">
+                  <h3>{t(`clinic${n}Name`)}</h3>
+                  <span className="clinic-city">{t(`clinic${n}City`)}</span>
+                </div>
+                <p className="muted clinic-addr">{PIN_ICON}{t(`clinic${n}Address`)}</p>
+                <a className="clinic-tel" href={`tel:${t(`clinic${n}Phone`)}`}>
+                  {PHONE_ICON}
+                  <span dir="ltr">{t(`clinic${n}Phone`)}</span>
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
